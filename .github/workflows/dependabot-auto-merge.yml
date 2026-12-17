@@ -1,10 +1,14 @@
 name: Dependabot Auto-Merge
 
-# zizmor: ignore[dangerous-triggers]
-# Begründung: pull_request_target wird gezielt verwendet, weil Dependabot-PRs
-# read-only Secrets brauchen. Job hat strict guard `if: github.event.pull_request.user.login == 'dependabot[bot]'`
-# und checkt NICHT untrusted PR-Code aus.
-on: pull_request_target
+# Bewusst `pull_request` und NICHT `pull_request_target`: GitHub blockiert
+# letzteres seit Dezember 2026 in öffentlichen Repos standardmässig, jeder Lauf
+# endete als startup_failure. Das GITHUB_TOKEN ist bei Dependabot-PRs zwar
+# per Default read-only, der permissions:-Block im Job hebt das gezielt an.
+#
+# WICHTIG: `gh pr merge --auto` wartet nur auf Checks, die in der Branch
+# Protection von `main` als "required" eingetragen sind. Ohne Pflicht-Checks
+# merged es sofort, noch bevor die CI fertig ist.
+on: pull_request
 
 permissions:
   contents: read

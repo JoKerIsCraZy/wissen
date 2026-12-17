@@ -9,7 +9,7 @@ name: Zizmor (Workflow Audit)
 #   - Cache-Poisoning-Vectors
 #
 # Speziell relevant für dieses Repo wegen `dependabot-auto-merge.yml`
-# das pull_request_target + contents:write nutzt.
+# das bei Dependabot-PRs contents:write nutzt.
 
 on:
   push:
