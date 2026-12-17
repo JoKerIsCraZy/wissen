@@ -84,18 +84,19 @@ RUN echo "apt-refresh=${APT_REFRESH}" \
  && rm -rf /root/.npm
 
 # Node2Shell-Guard (CVE-2026-111497, Out-of-bounds-Write im Brotli-Decoder).
-# Node kommt aus dem NodeSource-Repo des Playwright-Base-Images. Das Base-Image
-# kann selbst ein verwundbares Node mitbringen (v1.64.0 lieferte 24.21.0),
-# gepatcht wird dann erst durch das `apt-get upgrade` oben. Stammt diese apt-Layer aus einem alten
-# Build-Cache (APT_REFRESH-Default nicht gebumpt), landet still das alte Node
-# im Image — der Check bricht den Build dann ab, statt es auszuliefern.
+# Seit Playwright v1.66.0 liegt Node als nodejs.org-Tarball fest unter
+# /usr/local im Base-Image (vorher: NodeSource-apt-Paket unter /usr). Das
+# `apt-get upgrade` oben patcht Node also NICHT mehr, APT_REFRESH hilft hier
+# nicht — ein neues Node kommt nur mit einem neuen Base-Image. Bringt das
+# gepinnte Image ein verwundbares Node mit, bricht der Check den Build ab,
+# statt es auszuliefern.
 # Mindestversionen pro Release-Line laut Node-Advisory vom 21.10.2026;
 # EOL-Lines (20, 23, 25) bekommen keinen Fix und schlagen immer fehl.
 RUN node -e "\
 const [maj, min, pat] = process.versions.node.split('.').map(Number); \
 const fixed = { 22: [23, 4], 24: [22, 1], 26: [12, 1] }[maj]; \
 const ok = maj > 26 || (fixed !== undefined && (min > fixed[0] || (min === fixed[0] && pat >= fixed[1]))); \
-if (!ok) { console.error('Node ' + process.version + ' ist verwundbar (CVE-2026-111497, Node2Shell): Base-Image-Digest bzw. APT_REFRESH aktualisieren'); process.exit(1); } \
+if (!ok) { console.error('Node ' + process.version + ' ist verwundbar (CVE-2026-111497, Node2Shell): Base-Image aktualisieren'); process.exit(1); } \
 console.log('Node ' + process.version + ': Node2Shell-Fix vorhanden');"
 
 # --------- deps: install production dependencies ---------
@@ -141,14 +142,18 @@ FROM base AS runtime
 # Bewusst KEIN Image-Size-Gewinn: die Dateien bleiben in der base-Layer
 # liegen. Der Punkt ist, dass sie im finalen Dateisystem nicht mehr
 # existieren und damit weder aufrufbar noch von Scannern erreichbar sind.
-RUN rm -rf /usr/lib/node_modules/npm \
-           /usr/lib/node_modules/corepack \
-           /usr/lib/node_modules/yarn \
-           /usr/bin/npm /usr/bin/npx \
-           /usr/bin/corepack \
-           /usr/bin/yarn /usr/bin/yarnpkg \
-           /root/.npm \
- && ! command -v npm
+#
+# Beide Präfixe, weil das Base-Image Node je nach Version unter /usr/local
+# (ab Playwright v1.66.0) oder /usr (davor) installiert. Der Check danach
+# bricht den Build ab, falls die Pfade erneut wandern.
+RUN for prefix in /usr/local /usr; do \
+      for pkg in npm corepack yarn; do rm -rf "$prefix/lib/node_modules/$pkg"; done; \
+      for bin in npm npx corepack yarn yarnpkg; do rm -f "$prefix/bin/$bin"; done; \
+    done \
+ && rm -rf /root/.npm \
+ && for bin in npm npx corepack yarn yarnpkg; do \
+      if command -v "$bin"; then echo "$bin ist noch im Runtime-Image" >&2; exit 1; fi; \
+    done
 
 # Create app user (playwright image already has 'pwuser' but for clarity, use app)
 RUN groupadd -r app && useradd -r -g app -m -d /home/app app
