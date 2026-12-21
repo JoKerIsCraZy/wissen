@@ -28,7 +28,7 @@
     "helmet": "^9.0.0",
     "marked": "^18.4.2",
     "playwright": "1.66.0",
-    "sanitize-html": "^2.18.2",
+    "sanitize-html": "^2.19.0",
     "semver": "^7.8.6",
     "web-push": "^4.0.0"
   },
