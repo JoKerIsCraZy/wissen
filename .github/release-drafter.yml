@@ -80,7 +80,9 @@ categories:
     rules:
       - title: '/^revert(\(.+\))?:/'
 
-change-template: '- $TITLE (#$NUMBER) @$AUTHOR'
+# Seit release-drafter v8 heissen die Variablen $CHANGE_*; $CHANGE_REFERENCE
+# enthält das '#', $CHANGE_AUTHORS das '@' bereits.
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
 change-title-escapes: '\<*_&'
 
 # Auto-Labeler — labelt PRs basierend auf Branch/Title/Files
