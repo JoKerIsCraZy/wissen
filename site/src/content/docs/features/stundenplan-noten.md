@@ -9,7 +9,7 @@ Die Datenbeschaffung ist das Herzstück von WISSen.
 
 Standard-Datenquelle ist die **nice2 REST v2 API** (+ DWR `getDetailData` für Prüfungsgewichte und den Stundenplan-Dozenten). Playwright dient nur noch dem Microsoft-SSO-Login und hält **einen** eingeloggten Tab offen, über den die REST-/DWR-Calls mit gültigen Session-Cookies laufen.
 
-1. **Microsoft-SSO-Login** via Playwright mit deinen `MS_EMAIL` + `MS_PASSWORD` (öffnet einen Engine-Tab, damit nice2 + DWR laden)
+1. **Microsoft-SSO-Login** via Playwright mit deinen `MS_EMAIL` + `MS_PASSWORD`, auf Wunsch samt [2FA-Code](/konfiguration/env-variablen/#2fa) (öffnet einen Engine-Tab, damit nice2 + DWR laden)
 2. **Noten** via REST v2 (`Input_data`) + DWR-`getDetailData` pro Modul (Prüfungen + Gewichte)
 3. **Stundenplan** via DWR-Suche (inkl. Dozent), Fallback auf reines REST (ohne Dozent)
 4. **Absenzen** via REST v2 (Übersicht + Lektionen pro Modul)

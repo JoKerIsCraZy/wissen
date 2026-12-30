@@ -186,6 +186,8 @@ Alle Settings über `.env`-Datei oder Docker `-e`-Flag. **Pflichtwerte** sind fe
 
 | Variable                   | Default         | Beschreibung                                                                                    |
 | -------------------------- | --------------- | ----------------------------------------------------------------------------------------------- |
+| `MS_2FA_ENABLED`           | `false`         | `true` = 2FA-Code von Microsoft automatisch eingeben                                            |
+| `MS_2FA_SECRET`            | —               | Schlüssel oder `otpauth://totp/`-URL der Authenticator-App (nicht der 6-stellige Code)          |
 | `API_TOKEN`                | _auto_          | Schutz für `/api/*`. Leer = Auto-Generierung beim ersten Start                                  |
 | `TELEGRAM_ENABLED`         | `false`         | Telegram-Bot einschalten                                                                        |
 | `TELEGRAM_TOKEN`           | —               | Bot-Token von [@BotFather](https://t.me/BotFather)                                              |
@@ -286,7 +288,7 @@ curl -H "Authorization: Bearer $API_TOKEN" http://localhost:3000/api/noten
   - 50 Fehlversuche / 6 h → 6 h Lockout
   - 60 Fehlversuche / 15 min → SSE-spezifisch (toleriert EventSource-Reconnect-Storms, fängt Token-Enumeration)
 - 🚫 **SSRF-Schutz:** Tocco-URLs env-only, Push-Endpoints auf Whitelist (FCM / Mozilla / Apple / Windows)
-- 🔐 **Secrets-Encryption at rest:** `data/settings.json`-Secrets (`msPassword`, `telegramToken`) **und** die Login-Session `data/storage.json` via **AES-256-GCM**. Format `enc:v1:<iv>:<ct>:<tag>` für künftige Algo-Wechsel, Plaintext-Bestände lazy migriert. Master-Key-Ladereihenfolge: `MASTER_KEY` (env) → `MASTER_KEY_FILE` (Pfad/Docker-Secret) → `data/.master-key` (Legacy-Fallback, auto-generiert, Mode 0600).
+- 🔐 **Secrets-Encryption at rest:** `data/settings.json`-Secrets (`msPassword`, `twoFactorSecret`, `telegramToken`, `msEmail`) **und** die Login-Session `data/storage.json` via **AES-256-GCM**. Format `enc:v1:<iv>:<ct>:<tag>` für künftige Algo-Wechsel, Plaintext-Bestände lazy migriert. Master-Key-Ladereihenfolge: `MASTER_KEY` (env) → `MASTER_KEY_FILE` (Pfad/Docker-Secret) → `data/.master-key` (Legacy-Fallback, auto-generiert, Mode 0600).
   - **Geschützt:** Backup-Leaks, Volume-Snapshots, casual File-Sharing — **vorausgesetzt der Key liegt off-volume** (`MASTER_KEY`/`MASTER_KEY_FILE`). Liegt er nur im Legacy-`data/.master-key`, reist er im `data/`-Backup mit und der Schutz entfällt.
   - **NICHT geschützt:** Shell-Access auf den laufenden Host, Memory-Dumps, Container-Escape
 - 🗄 **`data/wissen.db` liegt im Klartext** (Noten, Dozentennamen, Stundenplan, Anwesenheit) — `node:sqlite` kann die DB-Datei nicht verschlüsseln. At-Rest-Schutz dafür über **Volume-/Disk-Encryption** (siehe unten), nicht über die App.
@@ -421,7 +423,7 @@ formgleiches Ergebnis, sodass DB-Layer, Diff und Push unverändert bleiben.
 
 | Symptom                                 | Lösung                                                                    |
 | --------------------------------------- | ------------------------------------------------------------------------- |
-| Login schlägt fehl                      | Passwort/MFA prüfen. `HEADLESS=false` für visuelles Debug                 |
+| Login schlägt fehl                      | Passwort prüfen. Verlangt Microsoft einen Code: 2FA in den Einstellungen einschalten. `HEADLESS=false` für visuelles Debug |
 | `Executable doesn't exist` (Playwright) | `npx playwright install chromium`                                         |
 | Token vergessen                         | `data/.api-token` löschen + Restart → neuer Token in Logs                 |
 | Mobile-Push aktivieren geht nicht       | Mobile braucht **HTTPS** — LAN-IP funktioniert nicht (Browser-Sicherheit) |

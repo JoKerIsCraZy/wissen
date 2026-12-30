@@ -65,7 +65,7 @@ const PREFIX = 'enc:v1:';
 // kein Geheimnis — sie authentifiziert nichts. `msEmail` dagegen schon: ohne
 // sie wäre im Threat-Model dieser Datei (Backup-/Snapshot-Leak von data/) der
 // Portal-Benutzername im Klartext neben dem verschlüsselten Passwort gelandet.
-const SECRET_FIELDS = Object.freeze(['msPassword', 'telegramToken', 'msEmail']);
+const SECRET_FIELDS = Object.freeze(['msPassword', 'twoFactorSecret', 'telegramToken', 'msEmail']);
 
 // Lazy-loaded master key — kein require-time Side-Effect, damit Tests die
 // Reihenfolge (chdir → require) kontrollieren können.

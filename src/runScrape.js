@@ -38,6 +38,8 @@ function maskSettings(s, ALLOW_UI_CREDENTIALS) {
     // Secret-Indikatoren
     emailSet: Boolean(s.msEmail),
     passwordSet: hasPw,
+    twoFactorEnabled: s.twoFactorEnabled,
+    twoFactorSecretSet: Boolean(s.twoFactorSecret),
     telegramTokenSet: hasTg,
     // Flag für Frontend
     allowUiCredentials: ALLOW_UI_CREDENTIALS
@@ -57,6 +59,8 @@ function buildScraperConfig(s) {
   return {
     msEmail: s.msEmail,
     msPassword: s.msPassword,
+    twoFactorEnabled: s.twoFactorEnabled,
+    twoFactorSecret: s.twoFactorSecret,
     baseUrl: s.baseUrl,
     notenUrl: s.notenUrl,
     stundenplanUrl: s.stundenplanUrl,
@@ -140,11 +144,24 @@ function isFullDetailRefresh(reason, opts, settings) {
   return false;
 }
 
+const TWO_FACTOR_REJECTED_MESSAGE = 'Microsoft lehnt den 2FA-Code ab. 2FA-Schlüssel und Uhrzeit des Servers prüfen, '
+  + 'danach von Hand abfragen. Bis dahin pausieren automatische Abfragen.';
+
 // =============================================================
 // Factory: returns the runScrapeCycle function bound to its collaborators.
 // =============================================================
 function create({ state, db, scraper, bot, push, settings, logger, sse, scheduler }) {
   const logPushResult = makeLogPushResult(logger);
+  // 2FA-Secret, dessen Codes Microsoft zuletzt abgelehnt hat (nur im Speicher).
+  let rejectedTwoFactorSecret = null;
+
+  // Automatische Läufe würden mit demselben Secret immer wieder falsche Codes
+  // senden und könnten so das Konto sperren.
+  function isPausedByTwoFactor(reason, s) {
+    return (reason === 'scheduled' || reason === 'weekly')
+      && s.twoFactorEnabled && rejectedTwoFactorSecret !== null
+      && s.twoFactorSecret === rejectedTwoFactorSecret;
+  }
 
   async function runScrapeCycle(reason, opts = {}) {
     if (state.running) {
@@ -159,6 +176,17 @@ function create({ state, db, scraper, bot, push, settings, logger, sse, schedule
       logger.log('❌ ' + msg, 'error');
       sse.broadcastStatus(settings, state);
       return { triggered: false, reason: 'missing_credentials' };
+    }
+
+    if (isPausedByTwoFactor(reason, s)) {
+      logger.log('⏸️  Automatische Abfrage übersprungen: ' + TWO_FACTOR_REJECTED_MESSAGE, 'warn');
+      if (reason === 'weekly') {
+        state.lastWeeklyDetailAttemptAt = new Date().toISOString();
+        if (s.dataSource !== 'rest') scheduler.scheduleWeeklyDetailRefresh();
+      } else {
+        scheduler.scheduleNext();
+      }
+      return { triggered: false, reason: 'two_factor_rejected' };
     }
 
     state.running = true;
@@ -266,6 +294,7 @@ function create({ state, db, scraper, bot, push, settings, logger, sse, schedule
         scraped = await scraper.runScrape(cfg, onLog, onPhase);
       }
       result = scraped;
+      rejectedTwoFactorSecret = null;
 
       // Persistieren
       sse.setPhase(state, settings, 'saving');
@@ -586,7 +615,11 @@ function create({ state, db, scraper, bot, push, settings, logger, sse, schedule
       // Clients — roher Exception-Text kann interne Hostnames/Pfade/Playwright-
       // Internals enthalten. Daher nur eine generische, nicht-sensitive Meldung in
       // state.lastError; der Volltext bleibt ausschliesslich im Server-Log.
-      state.lastError = 'Abfrage fehlgeschlagen — Details im Server-Log';
+      const isTwoFactorRejected = Boolean(err && err.cause && err.cause.code === 'TWO_FACTOR_REJECTED');
+      if (isTwoFactorRejected) rejectedTwoFactorSecret = s.twoFactorSecret;
+      state.lastError = isTwoFactorRejected
+        ? TWO_FACTOR_REJECTED_MESSAGE
+        : 'Abfrage fehlgeschlagen — Details im Server-Log';
       logger.log('❌ Abfrage-Fehler: ' + message, 'error');
     } finally {
       // finally enthält NUR Cleanup der immer laufen muss — kein return hier

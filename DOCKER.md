@@ -77,6 +77,8 @@ Required at startup:
 - `MS_PASSWORD`: Microsoft SSO password
 
 Optional:
+- `MS_2FA_ENABLED`: "true" enters the Microsoft 2FA code automatically (default: false)
+- `MS_2FA_SECRET`: Authenticator setup key or `otpauth://totp/` URL, required if 2FA is enabled
 - `API_TOKEN`: API authentication token (auto-generated if unset)
 - `ALLOW_UI_CREDENTIALS`: Allow credential changes via web UI (Default: `true` seit v1.0.0)
 - `PORT`: Server port (default: 3000)

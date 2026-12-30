@@ -103,10 +103,28 @@ function fsetAnmeldung(s) {
     field('Microsoft-E-Mail', input('msEmail', 'email', s && s.msEmail)),
     field('Passwort', input('msPassword', 'password', '', '••• (unverändert)'),
           'Leer lassen, um das gespeicherte Passwort zu behalten.'),
+    ...twoFactorFields(s),
     field('User-PK', input('userPk', 'text', s && s.userPk),
           'Primärschlüssel des eingeloggten Tocco-Benutzers.')
   );
   return fs;
+}
+
+// Das Secret-Feld erscheint nur bei eingeschalteter 2FA.
+function twoFactorFields(s) {
+  const enabled = toggle('twoFactorEnabled', '2FA-Code automatisch eingeben', s && s.twoFactorEnabled);
+  const secret = field('2FA-Schlüssel oder URL',
+    input('twoFactorSecret', 'password', '', s && s.twoFactorSecretSet ? '••• (unverändert)' : 'otpauth://totp/… oder Schlüssel'),
+    'Schlüssel aus der Einrichtung der Authenticator-App, nicht der 6-stellige Code.');
+  const checkbox = enabled.querySelector('input');
+  checkbox.disabled = !(s && s.allowUiCredentials);
+  const syncVisibility = () => { secret.hidden = !checkbox.checked; };
+  checkbox.addEventListener('change', () => {
+    checkbox.dataset.touched = 'true';
+    syncVisibility();
+  });
+  syncVisibility();
+  return [enabled, secret];
 }
 
 function fsetAutomatik(s) {
@@ -588,6 +606,14 @@ function collectSettingsPayload(form) {
   if (userPk) out.userPk = userPk;
   const pw = (fd.get('msPassword') || '').toString();
   if (pw) out.msPassword = pw;
+  const twoFactor = form.querySelector('[name="twoFactorEnabled"]');
+  if (!twoFactor.disabled) {
+    // Nur nach einer Änderung senden: gespeicherte Werte haben Vorrang vor
+    // MS_2FA_ENABLED und würden die Umgebungsvariable sonst still aushebeln.
+    if (twoFactor.dataset.touched) out.twoFactorEnabled = twoFactor.checked;
+    const secret = (fd.get('twoFactorSecret') || '').toString().trim();
+    if (twoFactor.checked && secret) out.twoFactorSecret = secret;
+  }
 
   // Toggles
   out.autoRun  = !!form.querySelector('[name="autoRun"]').checked;

@@ -40,7 +40,7 @@ Implementiert in `src/ratelimits.js` mit `express-rate-limit`.
 
 Zwei Artefakte werden mit **AES-256-GCM** verschlüsselt:
 
-- `data/settings.json` — die Secrets `msPassword` und `telegramToken`
+- `data/settings.json` — die Secrets `msPassword`, `twoFactorSecret`, `telegramToken` und `msEmail`
 - `data/storage.json` — die komplette eingeloggte Tocco-Session (Cookies/Tokens)
 
 - **Format-Versioning:** `enc:v1:<iv>:<ct>:<tag>` — erlaubt künftige Algo-Wechsel
@@ -214,7 +214,7 @@ Am saubersten: den Key gar nicht erst im Volume halten — via `MASTER_KEY` / `M
 | Datei | Inhalt | Sensibel? |
 |---|---|---|
 | `wissen.db` | SQLite mit Noten + Stundenplan (**Klartext** — siehe Volume-Encryption) | Persönliche Daten |
-| `settings.json` | Settings (verschlüsselt: msPassword, telegramToken) | Ja |
+| `settings.json` | Settings (verschlüsselt: msPassword, twoFactorSecret, telegramToken, msEmail) | Ja |
 | `storage.json` | Eingeloggte Tocco-Session (verschlüsselt) | Ja |
 | `.api-token` | API-Bearer-Token | Ja |
 | `.master-key` | AES-256-GCM Master-Key (Legacy-Fallback; besser `MASTER_KEY` off-volume) | **Sehr** |

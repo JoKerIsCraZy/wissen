@@ -34,6 +34,9 @@ const ENV_FILE = path.join(process.cwd(), '.env');
 const DEFAULTS = Object.freeze({
   msEmail: '',
   msPassword: '',
+  // 2FA beim Microsoft-Login: false = Login nur mit E-Mail und Passwort.
+  twoFactorEnabled: false,
+  twoFactorSecret: '',                // Base32-Schlüssel oder otpauth://-URL
   userPk: '',
   baseUrl: 'https://wiss.tocco.ch',
   notenUrl: 'https://wiss.tocco.ch/extranet/Meine-Bildung/Noten-f%C3%BCr-Studierende',
@@ -106,6 +109,8 @@ const ALLOWED_UI_KEYS = Object.freeze([
 const ALLOWED_UI_CREDENTIAL_KEYS = Object.freeze([
   'msEmail',
   'msPassword',
+  'twoFactorEnabled',
+  'twoFactorSecret',
   'telegramToken',
   'userPk'
 ]);
@@ -142,7 +147,7 @@ function loadEnv() {
   // Mergen: process.env überschreibt optionale .env-Datei, damit Docker-ENV
   // immer gewinnt, aber Lokal-Dev weiter funktioniert.
   const ENV_KEYS = [
-    'MS_EMAIL','MS_PASSWORD','USER_PK','TOCCO_BASE','NOTEN_URL','STUNDENPLAN_URL','ABSENZEN_URL',
+    'MS_EMAIL','MS_PASSWORD','MS_2FA_ENABLED','MS_2FA_SECRET','USER_PK','TOCCO_BASE','NOTEN_URL','STUNDENPLAN_URL','ABSENZEN_URL',
     'HEADLESS','SLOW_MO','INTERVAL_MINUTES','AUTO_RUN','PORT',
     'TELEGRAM_TOKEN','TELEGRAM_ALLOWED_USER_ID','TELEGRAM_ENABLED','DATA_SOURCE'
   ];
@@ -159,6 +164,8 @@ function envToSettings(env) {
   const s = {};
   if (env.MS_EMAIL) s.msEmail = env.MS_EMAIL;
   if (env.MS_PASSWORD) s.msPassword = env.MS_PASSWORD;
+  if (env.MS_2FA_ENABLED != null) s.twoFactorEnabled = env.MS_2FA_ENABLED === 'true';
+  if (env.MS_2FA_SECRET) s.twoFactorSecret = env.MS_2FA_SECRET;
   if (env.USER_PK) s.userPk = env.USER_PK;
   if (env.TOCCO_BASE) s.baseUrl = env.TOCCO_BASE;
   if (env.NOTEN_URL) s.notenUrl = env.NOTEN_URL;
@@ -195,7 +202,7 @@ function envToSettings(env) {
 }
 
 // ---------- settings.json Loader ----------
-// Disk-Format: secrets (msPassword, telegramToken) sind als
+// Disk-Format: secrets (secretCrypto.SECRET_FIELDS) sind als
 // "enc:v1:<iv>:<ciphertext>:<tag>"-Blobs gespeichert (siehe secretCrypto.js).
 // readSettingsFile entschlüsselt beim Lesen → coerce/merge/save arbeiten in
 // plaintext. writeSettingsFile verschlüsselt vor dem Serialisieren.
@@ -305,6 +312,9 @@ function coerce(patch) {
   if ('telegramEnabled' in out) {
     out.telegramEnabled = out.telegramEnabled === true || out.telegramEnabled === 'true' || out.telegramEnabled === 1 || out.telegramEnabled === '1';
   }
+  if ('twoFactorEnabled' in out) {
+    out.twoFactorEnabled = out.twoFactorEnabled === true || out.twoFactorEnabled === 'true' || out.twoFactorEnabled === 1 || out.twoFactorEnabled === '1';
+  }
   if ('scheduleMode' in out) {
     out.scheduleMode = (out.scheduleMode === 'weekly') ? 'weekly' : 'interval';
   }
@@ -366,7 +376,7 @@ function coerce(patch) {
       out.telegramAllowedChatId = (Number.isFinite(n) && n !== 0) ? Math.trunc(n) : null;
     }
   }
-  for (const k of ['msEmail', 'msPassword', 'userPk', 'baseUrl', 'notenUrl', 'stundenplanUrl', 'absenzenUrl', 'telegramToken']) {
+  for (const k of ['msEmail', 'msPassword', 'twoFactorSecret', 'userPk', 'baseUrl', 'notenUrl', 'stundenplanUrl', 'absenzenUrl', 'telegramToken']) {
     if (k in out && out[k] != null) out[k] = String(out[k]);
   }
   return out;
@@ -414,9 +424,9 @@ function filterUiPatch(body, allowCredentials) {
 
   // Secret-Guard: leere oder rein-whitespace Strings für Secrets NICHT
   // persistieren (sonst werden gesetzte Passwörter durch ein leeres oder
-  // " "-Form-Feld überschrieben). Symmetrisch auf msPassword, telegramToken,
-  // msEmail und userPk anwenden.
-  for (const k of ['msPassword', 'telegramToken', 'msEmail', 'userPk']) {
+  // " "-Form-Feld überschrieben). Symmetrisch auf msPassword, twoFactorSecret,
+  // telegramToken, msEmail und userPk anwenden.
+  for (const k of ['msPassword', 'twoFactorSecret', 'telegramToken', 'msEmail', 'userPk']) {
     if (k in safe && (typeof safe[k] !== 'string' || safe[k].trim().length === 0)) {
       delete safe[k];
     }

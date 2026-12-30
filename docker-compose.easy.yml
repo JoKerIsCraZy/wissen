@@ -16,6 +16,9 @@ services:
       # Microsoft-Login
       MS_EMAIL: "dein.name@schule.ch"
       MS_PASSWORD: ""
+      # Nur wenn Microsoft einen 2FA-Code verlangt: "true" + Schlüssel oder otpauth://-URL
+      MS_2FA_ENABLED: "false"
+      MS_2FA_SECRET: ""
       # API-Token — leer lassen = auto-generiert (siehe docker logs)
       API_TOKEN: ""
       # PUID/PGID: an die User-/Group-ID auf dem Host anpassen, der ./data besitzt.

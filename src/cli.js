@@ -95,6 +95,8 @@ async function main() {
   const config = {
     msEmail: env.MS_EMAIL,
     msPassword: env.MS_PASSWORD,
+    twoFactorEnabled: env.MS_2FA_ENABLED === 'true',
+    twoFactorSecret: env.MS_2FA_SECRET,
     userPk,
     notenUrl: env.NOTEN_URL || 'https://wiss.tocco.ch/extranet/Meine-Bildung/Noten-f%C3%BCr-Studierende',
     stundenplanUrl: env.STUNDENPLAN_URL || 'https://wiss.tocco.ch/extranet/Meine-Bildung/Stundenplan-f%C3%BCr-Studierende',

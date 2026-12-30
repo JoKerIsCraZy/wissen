@@ -32,8 +32,8 @@ function resolveNotenUrl(config) {
 
 /**
  * Loggt ein (reuse ensureLoggedIn) und öffnet die Noten-Seite (lädt DWR-Engine).
- * @param {object} config  Scraper-Config-Form (msEmail, msPassword, baseUrl,
- *   notenUrl, headless, slowMo, storageFile, cwd, storageCrypto, onBrowserReady)
+ * @param {object} config  Scraper-Config-Form (msEmail, msPassword, twoFactorEnabled,
+ *   twoFactorSecret, baseUrl, notenUrl, headless, slowMo, storageFile, cwd, storageCrypto, onBrowserReady)
  * @param {(msg:string, level?:string)=>void} [onLog]
  * @param {(phase:string)=>void} [onPhase]
  * @returns {Promise<{ page:import('playwright').Page, close:()=>Promise<void> }>}
