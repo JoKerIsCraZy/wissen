@@ -111,7 +111,7 @@ const demoSrc = `${baseUrl}/pwa-demo/mobile/index.html`;
     transition: opacity 700ms ease, transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   html.tm-anim .tm-live__copy[data-reveal]:not(.is-visible)   { opacity: 0; transform: translateX(-20px); }
-  html.tm-anim .tm-live__visual[data-reveal]:not(.is-visible) { opacity: 0; transform: translateX(20px); }
+  html.tm-anim .tm-live__visual[data-reveal]:not(.is-visible) { opacity: 0; transform: translateY(24px); }
 
   .tm-live__visual {
     position: relative;
@@ -182,7 +182,7 @@ const demoSrc = `${baseUrl}/pwa-demo/mobile/index.html`;
   /* ==== Phone shell — gleich proportioniert wie Showcase, aber kein Float ==== */
   .tm-live__phone {
     position: relative;
-    width: clamp(300px, 34vw, 340px);
+    width: min(100%, clamp(300px, 34vw, 340px));
     aspect-ratio: 9 / 19.5;
     border-radius: 44px;
     background: linear-gradient(180deg, #1a1a24, #0a0a14);

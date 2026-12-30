@@ -39,11 +39,21 @@ Issue auf GitHub eröffnen (im Scraping-Fallback gern mit DOM-Dump).
 
 ### Token vergessen
 
+Aktuellen Token anzeigen:
+
 ```bash
-rm data/.api-token
-# Restart → neuer Token in den Logs
-docker logs wissen | grep AUTO-GENERATED
+docker exec wissen cat data/.api-token
 ```
+
+Neuen Token erzeugen:
+
+```bash
+docker exec wissen rm data/.api-token
+docker restart wissen
+docker exec wissen cat data/.api-token
+```
+
+Ohne Docker: `data/.api-token` löschen und den Server neu starten.
 
 ### `401 Unauthorized` trotz Token
 

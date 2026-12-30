@@ -1,4 +1,5 @@
-// Throwaway: convert og.svg -> public/og.png at 1200x630.
+// Convert og.svg -> public/og.png at 1200x630. Das PNG ist eingecheckt:
+// nach Änderungen an og.svg neu erzeugen und mitcommitten.
 // Run from site/: node scripts/build-og.mjs
 import sharp from 'sharp';
 import { readFileSync } from 'node:fs';

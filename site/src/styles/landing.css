@@ -1,0 +1,66 @@
+/* Bausteine, die mehrere Landing-Komponenten teilen. In einem scoped <style>
+   gelten sie nur für die eigene Komponente: Die Buttons im CallToAction
+   erschienen dadurch als normale Links. */
+
+.tm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 0.7rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.tm-btn:hover { transform: translateY(-1px); }
+
+.tm-btn--primary {
+  color: white;
+  background: linear-gradient(135deg, var(--tm-indigo-600), var(--tm-violet-600));
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.18) inset,
+    0 8px 24px -8px color-mix(in oklab, var(--tm-indigo-600) 60%, transparent);
+}
+.tm-btn--primary:hover {
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.22) inset,
+    0 14px 32px -8px color-mix(in oklab, var(--tm-indigo-600) 70%, transparent);
+}
+
+.tm-btn--ghost {
+  color: var(--sl-color-white);
+  background: color-mix(in oklab, var(--sl-color-white) 8%, transparent);
+  border-color: color-mix(in oklab, var(--sl-color-white) 14%, transparent);
+  backdrop-filter: blur(6px);
+}
+.tm-btn--ghost:hover {
+  background: color-mix(in oklab, var(--sl-color-white) 12%, transparent);
+  border-color: color-mix(in oklab, var(--sl-color-white) 22%, transparent);
+}
+
+:root[data-theme='light'] .tm-btn--ghost {
+  color: var(--tm-indigo-800);
+  background: rgba(255, 255, 255, 0.6);
+  border-color: var(--tm-indigo-200);
+}
+
+/* Zeile über Abschnittstiteln. Die Demo-Komponenten machen daraus scoped eine Pille. */
+.tm-eyebrow {
+  display: inline-block;
+  font-family: var(--sl-font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--tm-indigo-400);
+  margin-bottom: 0.85rem;
+}
+:root[data-theme='light'] .tm-eyebrow { color: var(--tm-indigo-600); }
