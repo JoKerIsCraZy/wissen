@@ -11,7 +11,7 @@ type Stat = {
 };
 
 const stats: Stat[] = [
-  { value: '< 60s', count: 60, prefix: '< ', suffix: 's', label: 'von docker pull bis Dashboard' },
+  { value: '1',     count: 1,                            label: 'Docker-Befehl bis zum Dashboard' },
   { value: '0',     count: 0,                            label: 'externe SaaS-Abhängigkeiten' },
   { value: '15s',   count: 15, suffix: 's',              label: 'Ø Abfrage-Dauer' },
   { value: '~50MB', count: 50, prefix: '~', suffix: 'MB', label: 'RAM im Idle' },
@@ -73,6 +73,9 @@ const stats: Stat[] = [
        than below, so the value reads as the answer and the label as the
        caption — not as two equally weighted lines. */
     padding: 1.65rem 1.25rem 1.4rem;
+    /* Starlight rückt Geschwister in Inhalten nach unten, die erste Zahl stand
+       dadurch höher als die anderen. */
+    margin-top: 0;
     text-align: center;
     position: relative;
     z-index: 1;

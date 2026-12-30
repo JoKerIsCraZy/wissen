@@ -626,13 +626,30 @@ html {
 /* --- 5. Sidebar / mobile nav ---------------------------------- */
 
 @media (max-width: 50em) {
-  /* Starlight's mobile nav drawer — make the hamburger / close large
-     enough to tap reliably. */
-  .menu-toggle,
-  starlight-menu-button button,
-  button[aria-controls='starlight__sidebar'] {
-    min-width: 44px;
-    min-height: 44px;
+  /* Auf dem Handy zeigt die Suche nur ihr Symbol: rechts ausrichten statt die
+     Breite des Suchfelds zu reservieren. */
+  .title-wrapper + .sl-flex {
+    width: auto !important;
+    margin-inline-start: auto;
+  }
+
+  /* Menü-Knopf der Doku: 44px gross zum Tippen. Über die Starlight-Variable,
+     damit Position und Platz im Header mitrechnen. */
+  :root {
+    --sl-menu-button-size: 44px;
+  }
+  starlight-menu-button button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 0.65rem;
+    background: transparent;
+    color: var(--sl-color-white);
+    box-shadow: none;
+  }
+  starlight-menu-button [aria-expanded='true'] button,
+  starlight-menu-button[aria-expanded='true'] button {
+    background: color-mix(in oklab, var(--sl-color-white) 10%, transparent);
   }
 
   /* Make the slide-in drawer respect prefers-reduced-motion. */

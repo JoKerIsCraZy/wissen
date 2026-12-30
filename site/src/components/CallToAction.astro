@@ -1,5 +1,6 @@
 ---
-const COMMAND = 'docker run -d -p 3000:3000 ghcr.io/jokeriscrazy/wissen:latest';
+// Ohne -v gingen Einstellungen und Notenverlauf beim nächsten Update verloren.
+const COMMAND = 'docker run -d --name wissen --restart unless-stopped -p 3000:3000 -v "$(pwd)/data:/app/data" ghcr.io/jokeriscrazy/wissen:latest';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -10,7 +11,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   </div>
 
   <div class="tm-cta__inner" data-reveal>
-    <span class="tm-eyebrow">In unter 60 Sekunden live</span>
+    <span class="tm-eyebrow">In wenigen Minuten live</span>
     <h2 class="tm-cta__title">
       Ein Befehl. <span class="tm-cta__title-em">Dein eigenes Schul-Dashboard.</span>
     </h2>
@@ -40,6 +41,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <span class="tm-copy__label">Kopieren</span>
       </button>
     </div>
+
+    <p class="tm-cta__hint">
+      Deine Zugangsdaten trägst du danach in den Einstellungen ein. Wie du zum
+      API-Token kommst, steht im Quick Start.
+    </p>
 
     <div class="tm-cta__actions">
       <a href={`${base}/start/quick-start/`} class="tm-btn tm-btn--primary">Quick Start</a>
@@ -161,7 +167,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-family: var(--sl-font-mono);
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.95);
-    margin: 0 auto 1.65rem;
+    margin: 0 auto 0.9rem;
     max-width: 44rem;
     width: 100%;
     text-align: left;
@@ -255,6 +261,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .tm-copy.is-copied .tm-copy__icon--check {
     opacity: 1;
     transform: scale(1) rotate(0);
+  }
+
+  .tm-cta__hint {
+    color: var(--sl-color-gray-3);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    max-width: 34rem;
+    margin: 0 auto 1.65rem;
+    text-wrap: balance;
   }
 
   .tm-cta__actions {

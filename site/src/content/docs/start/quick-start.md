@@ -1,6 +1,6 @@
 ---
 title: Quick Start (Docker)
-description: In unter 60 Sekunden lokal laufen — ein Docker-Befehl, fertig.
+description: Mit einem einzigen Docker-Befehl lokal starten — unter Linux, macOS und Windows.
 ---
 
 Der schnellste Weg: ein einziger Docker-Befehl.
@@ -16,6 +16,8 @@ Der schnellste Weg: ein einziger Docker-Befehl.
 Ersetze `MS_EMAIL` und `MS_PASSWORD` durch deine echten WISS-Zugangsdaten.
 :::
 
+**Linux / macOS**
+
 ```bash
 docker run -d --name wissen --restart unless-stopped -p 3000:3000 \
   -e MS_EMAIL="dein.name@schule.ch" \
@@ -24,19 +26,7 @@ docker run -d --name wissen --restart unless-stopped -p 3000:3000 \
   ghcr.io/jokeriscrazy/wissen:latest
 ```
 
-## API-Token holen
-
-Beim ersten Start wird automatisch ein API-Token generiert. Hole es mit:
-
-```bash
-docker logs wissen | grep AUTO-GENERATED
-```
-
-## Dashboard öffnen
-
-→ **<http://localhost:3000>** im Browser öffnen, Token einloggen, fertig.
-
-## Windows / PowerShell
+**Windows (PowerShell)**
 
 ```powershell
 docker run -d --name wissen --restart unless-stopped -p 3000:3000 `
@@ -45,6 +35,27 @@ docker run -d --name wissen --restart unless-stopped -p 3000:3000 `
   -v "${PWD}/data:/app/data" `
   ghcr.io/jokeriscrazy/wissen:latest
 ```
+
+## API-Token holen
+
+Beim ersten Start wird automatisch ein API-Token generiert. Dieser Befehl zeigt ihn an, auch unter Windows:
+
+```bash
+docker exec wissen cat data/.api-token
+```
+
+## Dashboard öffnen
+
+→ **<http://localhost:3000>** im Browser öffnen, mit dem Token einloggen, fertig.
+
+## Microsoft verlangt einen 2FA-Code?
+
+Ab v6.0.0 gibt WISSen den Code selbst ein. Ohne diese Einstellung scheitert die Abfrage beim Login.
+
+1. In den Einstellungen unter *Anmeldung* den Schalter *2FA-Code automatisch eingeben* einschalten
+2. Den Schlüssel deiner Authenticator-App eintragen und speichern
+
+Wo du den Schlüssel findest, steht unter [2FA](/konfiguration/env-variablen/#2fa).
 
 ## Docker Compose
 

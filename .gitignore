@@ -35,6 +35,7 @@ login-error.png
 # …aber Web-Assets (Logo, Favicons, PWA-Icons) MÜSSEN ins Repo:
 !web/assets/*.png
 !web/assets/*.ico
+!site/public/og.png
 
 # OS
 .DS_Store

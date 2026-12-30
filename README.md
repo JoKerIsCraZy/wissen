@@ -71,10 +71,10 @@ docker run -d --name wissen --restart unless-stopped -p 3000:3000 \
   ghcr.io/jokeriscrazy/wissen:latest
 ```
 
-API-Token aus den Logs holen:
+API-Token anzeigen:
 
 ```bash
-docker logs wissen | grep AUTO-GENERATED
+docker exec wissen cat data/.api-token
 ```
 
 → **<http://localhost:3000>** öffnen, Token einloggen, fertig.
