@@ -417,6 +417,8 @@ export type ScheduleMode = 'interval' | 'weekly';
 export interface SettingsBase {
 	msEmail: string;
 	msPassword: string;
+	twoFactorEnabled: boolean;
+	twoFactorSecret: string;
 	userPk: string;
 	baseUrl: string;
 	notenUrl: string;
@@ -465,6 +467,8 @@ export interface SettingsView {
 	urlsLocked: true;
 	emailSet: boolean;
 	passwordSet: boolean;
+	twoFactorEnabled: boolean;
+	twoFactorSecretSet: boolean;
 	telegramTokenSet: boolean;
 	allowUiCredentials: boolean;
 	/** May be present when `allowUiCredentials` is true. Otherwise omitted. */
@@ -494,6 +498,9 @@ export interface SettingsPatch {
 	// Credential keys — only honored when ALLOW_UI_CREDENTIALS=true on the server.
 	msEmail?: string;
 	msPassword?: string;
+	twoFactorEnabled?: boolean;
+	/** Base32-Schlüssel oder otpauth://totp/-URL. */
+	twoFactorSecret?: string;
 	telegramToken?: string;
 	userPk?: string;
 }

@@ -7,7 +7,10 @@ description: Häufige Probleme und deren Lösung.
 
 ### Login schlägt fehl
 
-- Passwort und MFA prüfen
+- Passwort prüfen
+- Verlangt Microsoft einen 2FA-Code? Dann [2FA einschalten](/konfiguration/env-variablen/#2fa)
+- *2FA-Code wurde abgelehnt:* Schlüssel prüfen und kontrollieren, ob die Uhr des Servers stimmt. Automatische Abfragen pausieren, bis du den Schlüssel änderst oder von Hand abfragst, damit Microsoft das Konto nicht sperrt
+- *Konto weiter schützen:* Diesen Hinweis überspringt WISSen bei eingeschalteter 2FA selbst. Je nach Schule geht das nur dreimal. Danach einmal im Browser anmelden und die Einrichtung abschliessen
 - `HEADLESS=false` in `.env` setzen → sichtbares Chromium bei der nächsten Abfrage, du siehst direkt was schiefgeht
 
 ### `Executable doesn't exist` (Playwright)

@@ -14,6 +14,30 @@ Alle Settings über `.env`-Datei oder Docker `-e`-Flags. Eine Beispiel-Datei fin
 
 Ohne diese beiden kann WISSen sich nicht beim Microsoft-SSO einloggen.
 
+## 2FA
+
+Nur nötig, wenn Microsoft nach dem Passwort einen Code verlangt. Beides lässt sich auch in den Einstellungen unter *Anmeldung* setzen.
+
+| Variable | Default | Beschreibung |
+|---|---|---|
+| `MS_2FA_ENABLED` | `false` | `true` = 2FA-Code von Microsoft automatisch eingeben |
+| `MS_2FA_SECRET` | — | Schlüssel oder `otpauth://totp/`-URL der Authenticator-App (nicht der 6-stellige Code) |
+
+So kommst du an den Schlüssel:
+
+1. [Microsoft-Sicherheitsinfos](https://mysignins.microsoft.com/security-info) öffnen und eine Anmeldemethode hinzufügen
+2. *Authenticator-App* wählen, dann *andere Authenticator-App verwenden*
+3. Beim QR-Code auf *Bild kann nicht gescannt werden* klicken und den geheimen Schlüssel kopieren
+4. Schlüssel in WISSen speichern **und** in deiner eigenen Authenticator-App eintragen. Microsoft verlangt zum Abschluss einen Code daraus
+
+:::note
+Der Weg über *andere Authenticator-App* muss von der Schule erlaubt sein. Der QR-Code für die Microsoft-App (`phonefactor://`) und reine Bestätigungen per App funktionieren nicht.
+:::
+
+:::caution
+Liegen Passwort und 2FA-Schlüssel am selben Ort, genügt ein Zugriff darauf für den ganzen Login. Beide werden in `data/settings.json` verschlüsselt, in der `.env` stehen sie im Klartext.
+:::
+
 ## Häufig genutzt
 
 | Variable | Default | Beschreibung |

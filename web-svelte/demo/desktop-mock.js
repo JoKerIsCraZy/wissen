@@ -272,6 +272,8 @@
     urlsLocked: true,
     emailSet: true,
     passwordSet: true,
+    twoFactorEnabled: false,
+    twoFactorSecretSet: false,
     telegramTokenSet: false,
     allowUiCredentials: true,
     msEmail: 'demo.user@edu.wiss.ch',
@@ -399,7 +401,7 @@
     { method: 'PATCH', re: /^\/api\/settings\/?$/, handler: (_m, body) => {
         if (body && typeof body === 'object') {
           for (const k of Object.keys(body)) {
-            if (k === 'msPassword' || k === 'telegramToken') continue; // Secrets nie zurück.
+            if (['msPassword', 'twoFactorSecret', 'telegramToken'].includes(k)) continue; // Secrets nie zurück.
             if (body[k] !== undefined && body[k] !== '') settings[k] = body[k];
           }
         }

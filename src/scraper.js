@@ -9,6 +9,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { parseGewichtPct } = require('./db/parsers');
+const { parseTotpSecret } = require('./totp');
+const { completeTwoFactor, postponeSetupPrompt } = require('./msTwoFactor');
 
 // ---------- Absenzen-Konfig-Konstanten (Phase-0 bestätigt/justiert) ----------
 // Diese drei Werte sind die einzigen echten Unbekannten des Absenzen-Slices
@@ -307,6 +309,11 @@ async function ensureLoggedIn(config, onLog, onPhase, onBrowser) {
   const page = await context.newPage();
 
   try {
+    // null = 2FA ausgeschaltet. Vor dem Login geprüft, damit ein unbrauchbares
+    // Secret keinen Anmeldeversuch bei Microsoft kostet.
+    const totp = config.twoFactorEnabled ? parseTotpSecret(config.twoFactorSecret) : null;
+    const twoFactorHint = totp ? '' : ' Verlangt Microsoft eine 2FA, muss sie in den Einstellungen eingeschaltet sein.';
+
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
     // kurzer Settle-Puffer statt networkidle (Tocco hat Dauer-Polling)
     await page.waitForTimeout(1500);
@@ -438,6 +445,11 @@ async function ensureLoggedIn(config, onLog, onPhase, onBrowser) {
     await loginPage.click('input[type="submit"]:visible, button[type="submit"]:visible');
     await loginPage.waitForLoadState('domcontentloaded').catch(() => {});
 
+    if (totp) {
+      onLog('⏳ Warte auf 2FA-Abfrage...', 'info');
+      await completeTwoFactor(loginPage, totp, onLog);
+    }
+
     // "Angemeldet bleiben?" (KMSI) — Checkbox anhaken + Ja klicken
     onLog('⏳ Warte auf "Angemeldet bleiben"-Dialog...', 'info');
     try {
@@ -477,6 +489,8 @@ async function ensureLoggedIn(config, onLog, onPhase, onBrowser) {
       onLog('ℹ️  KMSI-Dialog nicht erschienen oder schon durchgeklickt (' + redact((e.message || '').split('\n')[0]) + ')', 'info');
     }
 
+    if (totp) await postponeSetupPrompt(loginPage, onLog);
+
     // Warten bis IRGENDWO (page oder popup) wieder auf tocco.ch
     onLog('⏳ Warte auf Redirect zurück zu Tocco...', 'info');
     await Promise.race([
@@ -496,14 +510,14 @@ async function ensureLoggedIn(config, onLog, onPhase, onBrowser) {
     const cookies = await context.cookies();
     const toccoCookies = cookies.filter(c => c.domain.includes('tocco.ch'));
 
-    if (!toccoCookies.length) throw new Error('Keine Tocco-Cookies nach Login — Flow möglicherweise unterbrochen.');
+    if (!toccoCookies.length) throw new Error('Keine Tocco-Cookies nach Login — Flow möglicherweise unterbrochen.' + twoFactorHint);
 
     // Verify: /username auf der echten Seite (nicht extern!)
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const verify = await api(page, restBase, '/username');
     if (!verify.ok || verify.text.includes('anonymous')) {
-      throw new Error('Login lief durch, aber /username = anonymous. URL: ' + redact(page.url()));
+      throw new Error('Login lief durch, aber /username = anonymous. URL: ' + redact(page.url()) + '.' + twoFactorHint);
     }
     const u = (verify.json && verify.json.username) || '(user)';
     onLog('✅ Eingeloggt als ' + u, 'info');

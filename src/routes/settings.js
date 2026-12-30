@@ -3,6 +3,25 @@
 const express = require('express');
 const { maskSettings } = require('../runScrape');
 const { nextWeeklyDetailRun } = require('../scheduler');
+const { apiError } = require('../shared/apiError');
+const { parseTotpSecret, InvalidTotpSecretError } = require('../totp');
+
+// Prüft ein neues 2FA-Secret sofort beim Speichern, statt den Fehler erst beim
+// nächsten Login zu zeigen. Nur bei neuem Secret oder beim Einschalten: sonst
+// liesse sich mit unvollständiger 2FA auch keine andere Einstellung speichern.
+// Returnt den Fehlertext oder null.
+function findTwoFactorProblem(patch, before) {
+  const isEnabling = Boolean(patch.twoFactorEnabled) && !before.twoFactorEnabled;
+  if (!('twoFactorSecret' in patch) && !isEnabling) return null;
+  try {
+    parseTotpSecret(patch.twoFactorSecret ?? before.twoFactorSecret);
+    return null;
+  } catch (e) {
+    // Diese Klasse trägt nur feste Texte ohne die Eingabe (siehe totp.js).
+    if (e instanceof InvalidTotpSecretError) return e.message;
+    throw e;
+  }
+}
 
 module.exports = function settingsRoutes(deps) {
   const router = express.Router();
@@ -22,6 +41,9 @@ module.exports = function settingsRoutes(deps) {
       : body;
 
     const before = settings.load();
+    const twoFactorProblem = findTwoFactorProblem(settings.coerce(filtered), before);
+    if (twoFactorProblem) return apiError(res, 400, twoFactorProblem);
+
     const merged = settings.save(filtered);
     const rescheduled = (before.autoRun !== merged.autoRun)
       || (before.intervalMinutes !== merged.intervalMinutes)

@@ -49,6 +49,8 @@
   // updates `patch` only when the value actually differs from `current`.
   let formMsEmail = $state('');
   let formMsPassword = $state('');
+  let formTwoFactorEnabled = $state(false);
+  let formTwoFactorSecret = $state('');
   let formUserPk = $state('');
   let formAutoRun = $state(false);
   let formScheduleMode = $state<ScheduleMode>('interval');
@@ -92,6 +94,8 @@
     patch = {};
     formMsEmail = view.msEmail ?? '';
     formMsPassword = '';
+    formTwoFactorEnabled = !!view.twoFactorEnabled;
+    formTwoFactorSecret = '';
     formUserPk = view.userPk ?? '';
     formAutoRun = !!view.autoRun;
     formScheduleMode = view.scheduleMode === 'weekly' ? 'weekly' : 'interval';
@@ -142,6 +146,9 @@
       if (formMsEmail.trim() !== (current.msEmail ?? '')) p.msEmail = formMsEmail.trim();
       if (formUserPk.trim() !== (current.userPk ?? '')) p.userPk = formUserPk.trim();
       if (formMsPassword.length > 0) p.msPassword = formMsPassword;
+      if (formTwoFactorEnabled !== current.twoFactorEnabled) p.twoFactorEnabled = formTwoFactorEnabled;
+      // Nur bei eingeschalteter 2FA: sonst ist das Feld nicht sichtbar.
+      if (formTwoFactorEnabled && formTwoFactorSecret.trim()) p.twoFactorSecret = formTwoFactorSecret.trim();
       if (formTelegramToken.length > 0) p.telegramToken = formTelegramToken;
     }
 
@@ -398,6 +405,47 @@
           />
           <p class="hint">Wird nie zurückgegeben, nur einmal speichern.</p>
         </div>
+
+        <div class="row row--inline">
+          <div class="row__main">
+            <label for="twoFactorEnabled">2FA-Code automatisch eingeben</label>
+            <p class="hint">Einschalten, wenn Microsoft nach dem Passwort einen Code verlangt.</p>
+          </div>
+          <button
+            type="button"
+            class="toggle"
+            role="switch"
+            aria-checked={formTwoFactorEnabled}
+            aria-label="2FA-Code automatisch eingeben"
+            onclick={() => (formTwoFactorEnabled = !formTwoFactorEnabled)}
+            onkeydown={(e) => onToggleKeydown(e, () => (formTwoFactorEnabled = !formTwoFactorEnabled))}
+            disabled={!allowUiCreds}
+            id="twoFactorEnabled"
+          >
+            <span class="toggle__track" class:toggle__track--on={formTwoFactorEnabled}>
+              <span class="toggle__thumb" class:toggle__thumb--on={formTwoFactorEnabled}></span>
+            </span>
+          </button>
+        </div>
+
+        {#if formTwoFactorEnabled}
+          <div class="row">
+            <label for="twoFactorSecret">2FA-Schlüssel oder URL</label>
+            <input
+              id="twoFactorSecret"
+              type="password"
+              autocomplete="off"
+              placeholder={current.twoFactorSecretSet ? '••• (gesetzt, unverändert)' : 'otpauth://totp/… oder Schlüssel'}
+              bind:value={formTwoFactorSecret}
+              disabled={!allowUiCreds}
+            />
+            <p class="hint">
+              Nicht der 6-stellige Code, sondern der Schlüssel aus der Einrichtung:
+              <a href="https://mysignins.microsoft.com/security-info" target="_blank" rel="noopener noreferrer">Microsoft-Sicherheitsinfos</a>
+              → Methode hinzufügen → Authenticator-App → andere Authenticator-App → Bild kann nicht gescannt werden.
+            </p>
+          </div>
+        {/if}
 
         <div class="row">
           <label for="userPk">Tocco User-PK</label>
