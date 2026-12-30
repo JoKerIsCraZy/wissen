@@ -165,7 +165,7 @@ function envToSettings(env) {
   if (env.MS_EMAIL) s.msEmail = env.MS_EMAIL;
   if (env.MS_PASSWORD) s.msPassword = env.MS_PASSWORD;
   if (env.MS_2FA_ENABLED != null) s.twoFactorEnabled = env.MS_2FA_ENABLED === 'true';
-  if (env.MS_2FA_SECRET) s.twoFactorSecret = env.MS_2FA_SECRET;
+  if (env.MS_2FA_SECRET) s.twoFactorSecret = env.MS_2FA_SECRET; // gitleaks:allow (nur der Variablenname)
   if (env.USER_PK) s.userPk = env.USER_PK;
   if (env.TOCCO_BASE) s.baseUrl = env.TOCCO_BASE;
   if (env.NOTEN_URL) s.notenUrl = env.NOTEN_URL;

@@ -9,3 +9,6 @@
 # Base64URL-Test-Fixture-String für den Push-Subscription-Validator, kein
 # echtes Credential. Die generic-api-key-Regel schlägt nur wegen Entropie an.
 8619592f2c1fec486cce9102b5d684b09a5ba800:test/unit/pushValidate.test.js:generic-api-key:9
+
+# src/settings.js: Zuweisung der Umgebungsvariable MS_2FA_SECRET, kein Wert.
+6d3b2d09da85842ff7d7fe06e7daeb2f03509b1f:src/settings.js:generic-api-key:168
